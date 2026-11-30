@@ -7,10 +7,10 @@ const taskRoutes = require("./routes/taskRoutes");
 
 const app = express();
 
-// Security middleware
+// Security headers
 app.use(helmet());
 
-// CORS configuration - must run before API routes
+// Restricted CORS
 app.use(
   cors({
     origin: process.env.CLIENT_URL || "http://localhost:5173",
@@ -19,19 +19,48 @@ app.use(
 );
 
 // Rate limiting
-const limiter = rateLimit({
-  windowMs: 15 * 60 * 1000,
-  max: 100,
-  message: "Too many requests. Please try again later.",
+app.use(
+  "/api",
+  rateLimit({
+    windowMs: 15 * 60 * 1000,
+    max: 100,
+    message: "Too many requests. Please try again later.",
+  })
+);
+
+// Request parsing
+app.use(express.json({ limit: "1mb" }));
+app.use(express.urlencoded({ extended: true, limit: "1mb" }));
+
+// MongoDB operator and field-name sanitization
+function sanitizeObject(value) {
+  if (Array.isArray(value)) {
+    return value.map(sanitizeObject);
+  }
+
+  if (value && typeof value === "object") {
+    const clean = {};
+
+    for (const [key, item] of Object.entries(value)) {
+      if (!key.startsWith("$") && !key.includes(".")) {
+        clean[key] = sanitizeObject(item);
+      }
+    }
+
+    return clean;
+  }
+
+  return typeof value === "string" ? value.trim() : value;
+}
+
+app.use((req, res, next) => {
+  if (req.body && typeof req.body === "object") {
+    req.body = sanitizeObject(req.body);
+  }
+  next();
 });
 
-app.use("/api", limiter);
-
-// Body parsing
-app.use(express.json({ limit: "10mb" }));
-app.use(express.urlencoded({ extended: true }));
-
-// Task API routes
+// Task routes
 app.use("/api/tasks", taskRoutes);
 
 // Health check
@@ -42,13 +71,34 @@ app.get("/", (req, res) => {
   });
 });
 
+// Not found handler
+app.use((req, res, next) => {
+  const error = new Error("Route not found");
+  error.status = 404;
+  next(error);
+});
+
 // Global error handler
 app.use((err, req, res, next) => {
-  console.error(err.stack);
+  console.error(err);
 
-  res.status(err.status || 500).json({
+  let status = err.status || 500;
+  let message = err.message || "Internal Server Error";
+
+  if (err.name === "ValidationError") {
+    status = 400;
+    message = "Validation failed";
+  } else if (err.name === "CastError") {
+    status = 400;
+    message = "Invalid resource ID or value";
+  } else if (err.code === 11000) {
+    status = 409;
+    message = "Duplicate value already exists";
+  }
+
+  res.status(status).json({
     success: false,
-    message: err.message || "Internal Server Error",
+    message,
   });
 });
 
