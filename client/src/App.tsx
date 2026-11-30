@@ -1,5 +1,5 @@
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Routes, Route, useLocation, useNavigate } from 'react-router-dom'
 
 import Navbar from './components/Navbar'
@@ -11,83 +11,110 @@ import Tasks from './pages/Tasks'
 import Analytics from './pages/Analytics'
 import Settings from './pages/Settings'
 
-import type { Task } from './types/task'
+import type { Task, TaskFormData } from './types/task'
 
-const initialTasks: Task[] = [
-  {
-    id: '1',
-    title: 'Design dashboard interface',
-    description: 'Create the main dashboard layout and responsive components.',
-    priority: 'High',
-    status: 'In Progress',
-    dueDate: '2026-12-02',
-    assignedTo: 'Alex Morgan',
-    createdAt: new Date().toISOString(),
-  },
-  {
-    id: '2',
-    title: 'Prepare project documentation',
-    description: 'Document the project architecture and development workflow.',
-    priority: 'Medium',
-    status: 'Todo',
-    dueDate: '2026-12-05',
-    assignedTo: 'Sarah Lee',
-    createdAt: new Date().toISOString(),
-  },
-  {
-    id: '3',
-    title: 'Set up frontend components',
-    description: 'Build reusable React components for the workspace.',
-    priority: 'High',
-    status: 'Completed',
-    dueDate: '2026-11-25',
-    assignedTo: 'John Carter',
-    createdAt: new Date().toISOString(),
-  },
-]
+import {
+  fetchTasks,
+  createTask,
+  updateTask,
+  deleteTask,
+} from './services/api'
 
 function App() {
   const [sidebarOpen, setSidebarOpen] = useState(false)
   const [openCreateForm, setOpenCreateForm] = useState(false)
-  const [tasks, setTasks] = useState<Task[]>(initialTasks)
+  const [tasks, setTasks] = useState<Task[]>([])
 
   const navigate = useNavigate()
   const location = useLocation()
+
+  // Load tasks from MongoDB when the application starts
+  useEffect(() => {
+    const loadTasks = async () => {
+      try {
+        const data = await fetchTasks()
+        setTasks(data)
+      } catch (error) {
+        console.error('Failed to load tasks:', error)
+        alert('Unable to load tasks. Please check whether the backend is running.')
+      }
+    }
+
+    loadTasks()
+  }, [])
 
   const handleCreateNew = () => {
     navigate('/tasks')
     setOpenCreateForm(true)
   }
 
-  const handleSaveTask = (updatedTask: Task) => {
-    setTasks((currentTasks) => {
-      const exists = currentTasks.some(
-        (task) => task.id === updatedTask.id
+  // Create a new task or update an existing task
+  const handleSaveTask = async (task: Task) => {
+    try {
+      const existingTask = tasks.some(
+        (item) => item.id === task.id
       )
 
-      return exists
-        ? currentTasks.map((task) =>
-            task.id === updatedTask.id ? updatedTask : task
+      const { id, createdAt, ...taskData } = task
+
+      let savedTask: Task
+
+      if (existingTask) {
+        savedTask = await updateTask(
+          id,
+          taskData as TaskFormData
+        )
+
+        setTasks((currentTasks) =>
+          currentTasks.map((item) =>
+            item.id === savedTask.id ? savedTask : item
           )
-        : [updatedTask, ...currentTasks]
-    })
+        )
+      } else {
+        savedTask = await createTask(taskData as TaskFormData)
+
+        setTasks((currentTasks) => [
+          savedTask,
+          ...currentTasks,
+        ])
+      }
+    } catch (error) {
+      console.error('Failed to save task:', error)
+      alert('Unable to save task. Please try again.')
+    }
   }
 
-  const handleStatusChange = (
+  // Update task status in MongoDB
+  const handleStatusChange = async (
     id: string,
     status: Task['status']
   ) => {
-    setTasks((currentTasks) =>
-      currentTasks.map((task) =>
-        task.id === id ? { ...task, status } : task
+    try {
+      const updatedTask = await updateTask(id, { status })
+
+      setTasks((currentTasks) =>
+        currentTasks.map((task) =>
+          task.id === id ? updatedTask : task
+        )
       )
-    )
+    } catch (error) {
+      console.error('Failed to update task status:', error)
+      alert('Unable to update task status.')
+    }
   }
 
-  const handleDeleteTask = (id: string) => {
-    setTasks((currentTasks) =>
-      currentTasks.filter((task) => task.id !== id)
-    )
+  // Delete task from MongoDB
+  const handleDeleteTask = async (id: string) => {
+    try {
+      await deleteTask(id)
+
+      setTasks((currentTasks) =>
+        currentTasks.filter((task) => task.id !== id)
+      )
+    } catch (error) {
+      console.error('Failed to delete task:', error)
+      alert('Unable to delete task.')
+    }
   }
 
   const activeItem = location.pathname
