@@ -1,4 +1,4 @@
-
+const upload = require("../middleware/upload");
 const express = require('express')
 
 const {
@@ -7,9 +7,16 @@ const {
   createTask,
   updateTask,
   deleteTask,
+  uploadTaskAttachments,
 } = require('../controllers/taskController')
 
 const router = express.Router()
+
+router.post(
+  "/:id/attachments",
+  upload.array("attachments", 5),
+  uploadTaskAttachments
+);
 
 router.route('/')
   .get(getTasks)

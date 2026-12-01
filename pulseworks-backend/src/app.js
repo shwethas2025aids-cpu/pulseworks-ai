@@ -1,4 +1,4 @@
-
+const multer = require("multer");
 const express = require("express");
 const helmet = require("helmet");
 const cors = require("cors");
@@ -85,7 +85,14 @@ app.use((err, req, res, next) => {
   let status = err.status || 500;
   let message = err.message || "Internal Server Error";
 
-  if (err.name === "ValidationError") {
+  if (err instanceof multer.MulterError) {
+    status = err.code === "LIMIT_FILE_SIZE" ? 413 : 400;
+
+    message =
+      err.code === "LIMIT_FILE_SIZE"
+        ? "Image size must not exceed 5 MB"
+        : err.message;
+  } else if (err.name === "ValidationError") {
     status = 400;
     message = "Validation failed";
   } else if (err.name === "CastError") {

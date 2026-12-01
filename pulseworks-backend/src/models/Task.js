@@ -34,6 +34,20 @@ const taskSchema = new mongoose.Schema(
       default: '',
       trim: true,
     },
+
+    attachments: [
+  {
+    url: {
+      type: String,
+      required: true,
+    },
+    publicId: {
+      type: String,
+      required: true,
+    },
+  },
+],
+
   },
   {
     timestamps: true,
