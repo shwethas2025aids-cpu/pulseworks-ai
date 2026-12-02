@@ -1,5 +1,8 @@
+
 const upload = require("../middleware/upload");
-const express = require('express')
+const express = require("express");
+
+const { protect } = require("../middleware/auth");
 
 const {
   getTasks,
@@ -8,9 +11,12 @@ const {
   updateTask,
   deleteTask,
   uploadTaskAttachments,
-} = require('../controllers/taskController')
+} = require("../controllers/taskController");
 
-const router = express.Router()
+const router = express.Router();
+
+// Protect all task routes
+router.use(protect);
 
 router.post(
   "/:id/attachments",
@@ -18,13 +24,13 @@ router.post(
   uploadTaskAttachments
 );
 
-router.route('/')
+router.route("/")
   .get(getTasks)
-  .post(createTask)
+  .post(createTask);
 
-router.route('/:id')
+router.route("/:id")
   .get(getTaskById)
   .put(updateTask)
-  .delete(deleteTask)
+  .delete(deleteTask);
 
-module.exports = router
+module.exports = router;

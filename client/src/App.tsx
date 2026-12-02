@@ -1,6 +1,7 @@
 
 import { useEffect, useState } from 'react'
 import { Routes, Route, useLocation, useNavigate } from 'react-router-dom'
+import Auth from './pages/Auth'
 
 import Navbar from './components/Navbar'
 import Sidebar from './components/Sidebar'
@@ -145,11 +146,13 @@ function App() {
           </div>
 
           <Routes>
+            <Route path="/login" element={<Auth />} />
+            <Route path="/register" element={<Auth />} />
             <Route
               path="/"
               element={<Dashboard onCreateNew={handleCreateNew} />}
             />
-
+             
             <Route
               path="/tasks"
               element={

@@ -52,6 +52,70 @@ export async function fetchExternalTodos(): Promise<ExternalTodo[]> {
 const BACKEND_URL =
   import.meta.env.VITE_BACKEND_URL || 'http://localhost:5000'
 
+// Authentication API
+export async function logoutUser(): Promise<void> {
+  const response = await fetch(`${BACKEND_URL}/api/auth/logout`, {
+    method: 'POST',
+    credentials: 'include',
+    headers: {
+      Accept: 'application/json',
+    },
+  })
+
+  if (!response.ok) {
+    throw new Error('Logout failed')
+  }
+}
+
+
+type AuthCredentials = {
+  email: string
+  password: string
+}
+
+type RegisterData = AuthCredentials & {
+  name: string
+}
+
+async function authRequest(
+  endpoint: string,
+  data: AuthCredentials | RegisterData
+): Promise<unknown> {
+  const response = await fetch(
+    `${BACKEND_URL}/api/auth/${endpoint}`,
+    {
+      method: 'POST',
+      credentials: 'include',
+      headers: {
+        Accept: 'application/json',
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(data),
+    }
+  )
+
+  const result = await response.json()
+
+  if (!response.ok) {
+    throw new Error(result.message || 'Authentication failed')
+  }
+
+  return result
+}
+
+export async function loginUser(
+  data: AuthCredentials
+): Promise<unknown> {
+  return authRequest('login', data)
+}
+
+export async function registerUser(
+  data: RegisterData
+): Promise<unknown> {
+  return authRequest('register', data)
+}
+
+
 // Task API
 const TaskSchema = z.object({
   id: z.string(),
@@ -80,7 +144,8 @@ async function taskRequest(
   options: RequestInit = {}
 ): Promise<unknown> {
   const response = await fetch(`${BACKEND_URL}/api/tasks${endpoint}`, {
-    ...options,
+  credentials: 'include',
+  ...options,
     headers: {
       Accept: 'application/json',
       'Content-Type': 'application/json',

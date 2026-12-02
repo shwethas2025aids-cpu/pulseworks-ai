@@ -1,5 +1,6 @@
-
 import { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { logoutUser } from '../services/api'
 import {
   Activity,
   Bell,
@@ -16,6 +17,18 @@ function Navbar() {
   const [searchOpen, setSearchOpen] = useState(false)
   const [notificationsOpen, setNotificationsOpen] = useState(false)
   const [profileOpen, setProfileOpen] = useState(false)
+  const navigate = useNavigate()
+
+const handleLogout = async () => {
+  try {
+    await logoutUser()
+    setProfileOpen(false)
+    navigate('/login')
+  } catch (error) {
+    console.error('Logout failed:', error)
+    alert('Unable to log out. Please try again.')
+  }
+}
 
   return (
     <nav className="sticky top-0 z-50 w-full bg-[#101B31] border-b border-slate-700">
@@ -147,7 +160,9 @@ function Navbar() {
                     Settings
                   </button>
 
-                  <button className="flex items-center gap-3 w-full p-3 text-sm hover:bg-slate-100 rounded-lg">
+                  <button onClick={handleLogout}
+                    className="flex items-center gap-3 w-full p-3 text-sm hover:bg-slate-100 rounded-lg"
+>
                     <LogOut size={17} />
                     Sign Out
                   </button>
