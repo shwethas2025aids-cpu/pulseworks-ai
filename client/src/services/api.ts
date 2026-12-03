@@ -231,3 +231,25 @@ export async function fetchBackendHealth(): Promise<BackendHealth> {
 
   return BackendHealthSchema.parse(await response.json())
 }
+export async function summarizeTaskWithAI(
+  title: string,
+  description: string
+): Promise<string> {
+  const response = await fetch(`${BACKEND_URL}/api/ai/summarize`, {
+    method: "POST",
+    credentials: "include",
+    headers: {
+      Accept: "application/json",
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ title, description }),
+  });
+
+  const result = await response.json();
+
+  if (!response.ok) {
+    throw new Error(result.message || "AI summarization failed");
+  }
+
+  return result.summary;
+}

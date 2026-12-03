@@ -19,7 +19,7 @@ router.post("/register", register);
 router.post("/login", login);
 
 // Protected authentication routes
-router.post("/logout", protect, logout);
+router.post("/logout", logout);
 router.get("/me", protect, getMe);
 
 // RBAC routes

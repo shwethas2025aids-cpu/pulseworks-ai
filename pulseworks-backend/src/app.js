@@ -6,6 +6,7 @@ const rateLimit = require("express-rate-limit");
 const taskRoutes = require("./routes/taskRoutes");
 const cookieParser = require("cookie-parser");
 const authRoutes = require("./routes/authRoutes");
+const aiRoutes = require("./routes/aiRoutes");
 
 const app = express();
 
@@ -67,6 +68,7 @@ app.use((req, res, next) => {
 });
 
 app.use("/api/auth", authRoutes);
+app.use("/api/ai", aiRoutes);
 
 // Task routes
 app.use("/api/tasks", taskRoutes);
@@ -118,3 +120,4 @@ app.use((err, req, res, next) => {
 });
 
 module.exports = app;
+
