@@ -11,6 +11,7 @@ import {
   ChevronLeft,
   ChevronRight,
   X,
+  Activity,
 } from 'lucide-react'
 
 interface SidebarProps {
@@ -27,6 +28,7 @@ const navigationItems = [
   { label: 'Documents', path: '/documents', icon: FileText },
   { label: 'Team Members', path: '/team', icon: Users },
   { label: 'Analytics', path: '/analytics', icon: ChartNoAxesCombined },
+  { label: 'Workspace Live', path: '/workspace-live', icon: Activity },
   { label: 'Settings', path: '/settings', icon: Settings },
 ]
 

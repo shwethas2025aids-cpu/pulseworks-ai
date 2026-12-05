@@ -21,6 +21,8 @@ import {
   deleteTask,
 } from './services/api'
 
+import WorkspaceLive from './components/WorkspaceLive'
+
 function App() {
   const [sidebarOpen, setSidebarOpen] = useState(false)
   const [openCreateForm, setOpenCreateForm] = useState(false)
@@ -176,6 +178,11 @@ function App() {
               path="/settings"
               element={<Settings />}
             />
+
+            <Route
+  path="/workspace-live"
+  element={<WorkspaceLive />}
+/>
 
             <Route
               path="*"

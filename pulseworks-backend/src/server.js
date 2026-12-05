@@ -1,8 +1,10 @@
 
 require("dotenv").config();
 
+const http = require("http");
 const connectDB = require("./config/db");
 const app = require("./app");
+const { initializeSocket } = require("./socket");
 
 const PORT = process.env.PORT || 5000;
 
@@ -14,8 +16,13 @@ const startServer = async () => {
 
     await connectDB();
 
-    app.listen(PORT, () => {
+    const server = http.createServer(app);
+
+    initializeSocket(server);
+
+    server.listen(PORT, () => {
       console.log(`PulseWorks Backend running on port ${PORT}`);
+      console.log(`Socket.io initialized`);
       console.log(`Environment: ${process.env.NODE_ENV}`);
     });
   } catch (error) {

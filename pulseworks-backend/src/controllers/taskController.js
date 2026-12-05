@@ -2,6 +2,7 @@ const cloudinary = require("../config/cloudinary");
 const mongoose = require("mongoose");
 const fs = require("fs/promises");
 const Task = require("../models/Task");
+const { getIO } = require("../socket");
 
 const getTasks = async (req, res, next) => {
   try {
@@ -68,6 +69,11 @@ const createTask = async (req, res, next) => {
       assignedTo,
     })
 
+    getIO().to("workspace").emit("activity:update", {
+  message: `Task "${task.title}" was created by ${req.user.name}`,
+  timestamp: new Date().toISOString(),
+});
+
     res.status(201).json({
       success: true,
       data: task,
@@ -129,7 +135,12 @@ const updateTask = async (req, res, next) => {
       })
     }
 
-    res.status(200).json({ success: true, data: task })
+    getIO().to("workspace").emit("activity:update", {
+      message: `Task "${task.title}" was updated by ${req.user.name}`,
+      timestamp: new Date().toISOString(),
+});
+
+res.status(200).json({ success: true, data: task });
   } catch (error) {
     next(error)
   }
@@ -153,10 +164,15 @@ const deleteTask = async (req, res, next) => {
       })
     }
 
-    res.status(200).json({
-      success: true,
-      message: 'Task deleted successfully',
-    })
+    getIO().to("workspace").emit("activity:update", {
+      message: `Task "${task.title}" was deleted by ${req.user.name}`,
+      timestamp: new Date().toISOString(),
+});
+
+res.status(200).json({
+  success: true,
+  message: 'Task deleted successfully',
+});
   } catch (error) {
     next(error)
   }
