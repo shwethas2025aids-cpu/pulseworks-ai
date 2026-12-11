@@ -253,3 +253,46 @@ export async function summarizeTaskWithAI(
 
   return result.summary;
 }
+
+// Document Q&A API
+export async function uploadDocument(file: File) {
+  const formData = new FormData();
+  formData.append("file", file);
+
+  const response = await fetch(`${BACKEND_URL}/api/documents/upload`, {
+    method: "POST",
+    credentials: "include",
+    body: formData,
+  });
+
+  const result = await response.json();
+
+  if (!response.ok) {
+    throw new Error(result.message || "Document upload failed");
+  }
+
+  return result;
+}
+
+export async function askDocumentQuestion(
+  question: string,
+  documentId: string
+) {
+  const response = await fetch(`${BACKEND_URL}/api/documents/ask`, {
+    method: "POST",
+    credentials: "include",
+    headers: {
+      Accept: "application/json",
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ question, documentId }),
+  });
+
+  const result = await response.json();
+
+  if (!response.ok) {
+    throw new Error(result.message || "Failed to answer question");
+  }
+
+  return result;
+}

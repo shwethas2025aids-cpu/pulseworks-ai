@@ -7,6 +7,7 @@ const taskRoutes = require("./routes/taskRoutes");
 const cookieParser = require("cookie-parser");
 const authRoutes = require("./routes/authRoutes");
 const aiRoutes = require("./routes/aiRoutes");
+const documentQARoutes = require("./routes/documentQARoutes");
 
 const app = express();
 
@@ -72,6 +73,9 @@ app.use("/api/ai", aiRoutes);
 
 // Task routes
 app.use("/api/tasks", taskRoutes);
+
+
+app.use("/api/documents", documentQARoutes);
 
 // Health check
 app.get("/", (req, res) => {

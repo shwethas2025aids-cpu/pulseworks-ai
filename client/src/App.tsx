@@ -11,6 +11,7 @@ import Dashboard from './pages/Dashboard'
 import Tasks from './pages/Tasks'
 import Analytics from './pages/Analytics'
 import Settings from './pages/Settings'
+import Documents from './pages/Documents'
 
 import type { Task, TaskFormData } from './types/task'
 
@@ -22,6 +23,7 @@ import {
 } from './services/api'
 
 import WorkspaceLive from './components/WorkspaceLive'
+
 
 function App() {
   const [sidebarOpen, setSidebarOpen] = useState(false)
@@ -178,6 +180,11 @@ function App() {
               path="/settings"
               element={<Settings />}
             />
+
+            <Route
+  path="/documents"
+  element={<Documents />}
+/>
 
             <Route
   path="/workspace-live"
